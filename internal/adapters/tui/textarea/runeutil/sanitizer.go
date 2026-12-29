@@ -25,11 +25,21 @@ func NewSanitizer(opts ...Option) *Sanitizer {
 // characters have been removed/translated.
 func (s *Sanitizer) Sanitize(runes []rune) []rune {
 	out := sanitizedRunes{runes: runes, dstrunes: runes[:0:len(runes)], copied: false}
+
+	var previous rune
 	for src, char := range runes {
-		s.write(&out, src, char)
+		if !completesCRLF(previous, char) {
+			s.write(&out, src, char)
+		}
+
+		previous = char
 	}
 
 	return out.dstrunes
+}
+
+func completesCRLF(previous, char rune) bool {
+	return previous == '\r' && char == '\n'
 }
 
 func (s *Sanitizer) write(out *sanitizedRunes, src int, char rune) {

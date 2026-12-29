@@ -124,6 +124,34 @@ func TestSetValue(t *testing.T) {
 	require.Equal(t, "Test", model.Value(), "Text area was not reset when SetValue() was called")
 }
 
+func TestSetValue_LineEndings(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name  string
+		input string
+		want  string
+	}{
+		{name: "CRLF is one line break", input: "Foo\r\nBar\r\nBaz", want: "Foo\nBar\nBaz"},
+		{name: "a lone CR is one line break", input: "Foo\rBar", want: "Foo\nBar"},
+		{name: "a lone LF is one line break", input: "Foo\nBar", want: "Foo\nBar"},
+		{name: "a CR before a CRLF is two line breaks", input: "Foo\r\r\nBar", want: "Foo\n\nBar"},
+		{name: "LF CR is two line breaks", input: "Foo\n\rBar", want: "Foo\n\nBar"},
+		{name: "a trailing CRLF is one line break", input: "Foo\r\n", want: "Foo\n"},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			model := newTextArea()
+			model.SetValue(tc.input)
+
+			require.Equal(t, tc.want, model.Value())
+		})
+	}
+}
+
 func TestInsertString(t *testing.T) {
 	t.Parallel()
 

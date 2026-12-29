@@ -124,6 +124,19 @@ func TestSetValue(t *testing.T) {
 	require.Equal(t, "Test", model.Value(), "Text area was not reset when SetValue() was called")
 }
 
+func TestModel_SetValue(t *testing.T) {
+	t.Parallel()
+
+	t.Run("reads a CRLF line ending as one line break", func(t *testing.T) {
+		t.Parallel()
+
+		model := newTextArea()
+		model.SetValue("Foo\r\nBar\r\nBaz")
+
+		require.Equal(t, "Foo\nBar\nBaz", model.Value())
+	})
+}
+
 func TestInsertString(t *testing.T) {
 	t.Parallel()
 
